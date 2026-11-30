@@ -21,7 +21,7 @@ or migration PR exists in that repository as of this date.
 | VC Core Compact/model | `@midnight-ntwrk/credential-compact@1.0.0-rc1`, npm tarball SHA-256 `3aeb66d81540f31d957bcaa54eda1f2ae2aa024c8451b381fbca22d0c2bb61fe`; upstream tag commit `62b21892652957d681cd3d11d1d3c0ade502d98e` |
 | Midnight DID binding | `@midnight-ntwrk/credential-did-midnight@1.0.0-rc1`, npm tarball SHA-256 `abfd6ff02fd6284a1c9aa4a5d6a6ae48e957b493d8da042775222d6d0ac9df28` |
 | DigitalPassport | `@midnight-ntwrk/midnight-vc-passport@0.1.0-rc5`, npm tarball SHA-256 `bfb6e0de4c56108e06edd9b700672fc44ac9aa44d688f5fcf82a457fae4e177d`; public `develop` inspected at `2e13b029` |
-| Rust AST compiler/runtime | `betsudo/compact@d6513a24debac14d43a8199460d9dc2c6d9af2b1` |
+| Rust AST compiler/runtime | `betsudo/compact@5a557a47f95de61ec6a28be3e999c3fe99968f45` |
 | Ledger | `betsudo/midnight-ledger@6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6` |
 | ZK | `betsudo/midnight-zk@bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a` |
 | ZKIR selector | `3377ad9e48741f60e0aa17010b6f23e34223d906` |
@@ -30,6 +30,11 @@ The Passport family is pure Compact (its generated ledger is empty). Its rc5
 entry point compiles without source edits when the bundled core staging folder
 is replaced with VC Core 1.0.0-rc1. This makes a bounded compatibility overlay
 possible without forking the family contract.
+
+The 2026-11-30 issue #123 refresh advances the Rust AST compiler from Compact
+0.31.215 to 0.31.223 while retaining every contract/package pin in this table.
+Regeneration leaves the VC Core, DID-binding, and DigitalPassport Rust products
+byte-for-byte unchanged.
 
 ## Crate ownership
 
