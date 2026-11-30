@@ -119,16 +119,16 @@ fn generated_compatibility_receipt_pins_ledger9_and_runtime_abi() {
     assert_eq!(compatibility["rust_version"], "1.99");
     assert_eq!(compatibility["ledger_dependencies"]["midnight-ledger-v9"], "=1.0.2");
     assert_eq!(compatibility["ledger_dependencies"]["midnight-storage"], "=3.1.0");
-    assert_eq!(receipt["compiler"]["compact"], "0.31.215");
+    assert_eq!(receipt["compiler"]["compact"], "0.31.223");
     assert_eq!(receipt["compiler"]["language"], "0.28.0");
     assert_eq!(receipt["compiler"]["typescript_runtime"], "0.18.0");
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-ledger-v9"]["rev"],
-        "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "e74466f58bd7c2f9de3acae3aab25cc4da611877"
     );
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-proofs"]["rev"],
-        "bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a"
+        "397eb8b2f9b58508d9493e66d9fb09e547161106"
     );
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-zkir-v2"]["version"],
@@ -136,7 +136,7 @@ fn generated_compatibility_receipt_pins_ledger9_and_runtime_abi() {
     );
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-zkir-v3"]["rev"],
-        "3377ad9e48741f60e0aa17010b6f23e34223d906"
+        "30210c54e4843615c48528bb7b79fa35718c1313"
     );
     assert_eq!(runtime::LEDGER_VERSION, "ledger-9.1.0.2");
     assert_eq!(runtime::RUST_RUNTIME_ABI, 54);

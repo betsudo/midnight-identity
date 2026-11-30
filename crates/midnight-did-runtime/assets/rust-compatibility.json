@@ -23,76 +23,76 @@
     "ledger_git_sources": {
       "midnight-base-crypto": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-circuits": {
         "git": "https://github.com/betsudo/midnight-zk",
-        "rev": "bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a"
+        "rev": "397eb8b2f9b58508d9493e66d9fb09e547161106"
       },
       "midnight-coin-structure": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-curves": {
         "git": "https://github.com/betsudo/midnight-zk",
-        "rev": "bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a"
+        "rev": "397eb8b2f9b58508d9493e66d9fb09e547161106"
       },
       "midnight-ledger-v9": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-onchain-runtime": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-onchain-state": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-onchain-vm": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-proofs": {
         "git": "https://github.com/betsudo/midnight-zk",
-        "rev": "bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a"
+        "rev": "397eb8b2f9b58508d9493e66d9fb09e547161106"
       },
       "midnight-serialize": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-storage": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-storage-core": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       },
       "midnight-transient-crypto": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6",
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877",
         "version": "=3.1.0"
       },
       "midnight-zk-stdlib": {
         "git": "https://github.com/betsudo/midnight-zk",
-        "rev": "bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a"
+        "rev": "397eb8b2f9b58508d9493e66d9fb09e547161106"
       },
       "midnight-zkir-v2": {
         "git": "https://github.com/betsudo/midnight-ledger",
         "package": "midnight-zkir",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6",
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877",
         "version": "=2.2.0"
       },
       "midnight-zkir-v3": {
         "git": "https://github.com/betsudo/midnight-zkir",
         "package": "midnight-zkir",
-        "rev": "3377ad9e48741f60e0aa17010b6f23e34223d906",
+        "rev": "30210c54e4843615c48528bb7b79fa35718c1313",
         "version": "=3.2.1"
       },
       "midnight-zswap": {
         "git": "https://github.com/betsudo/midnight-ledger",
-        "rev": "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "rev": "e74466f58bd7c2f9de3acae3aab25cc4da611877"
       }
     },
     "ledger_version": "ledger-9.1.0.2",
@@ -105,10 +105,10 @@
     "schema_version": 2
   },
   "compiler": {
-    "compact": "0.31.215",
+    "compact": "0.31.223",
     "language": "0.28.0",
     "rust_backend_artifact": "rust-backend-v0.3.0",
-    "rust_backend_package": "0.2.0",
+    "rust_backend_package": "0.3.0",
     "typescript_runtime": "0.18.0"
   },
   "distribution": "bundled-source",
@@ -125,9 +125,11 @@
     "runtime-rs-macros/src/tests/struct_repr.rs": "5a190e1af53f54ddf74943a0e7337c07ac9e4f837e8dc82816f63aa84c634271",
     "runtime-rs-macros/src/tests/witness_bridge.rs": "b428be6cf313dcfeeb4816bc9d90ab474a8b838b877e02d98a9254b650fab2e6",
     "runtime-rs-macros/src/witness_bridge.rs": "02e455920147f552d9dd5c7aae5936d1b281809e2be14ced1b59facbbc4f1e8b",
-    "runtime-rs/Cargo.toml": "81d9be04656338ce3cc5b97d1361a0ad0cff7fa4d23832068ed8dd1b3f9ca351",
-    "runtime-rs/compatibility.json": "7ac6edfd77251563134fab4a883b9d465d15abef6c3f3bad9fbed35185d1c46e",
-    "runtime-rs/src/context.rs": "b08f9d4164f070d657e67f1d183daac606c24513ff4fcdff16ebebe1ede70368",
+    "runtime-rs/Cargo.toml": "7ea093527fb0f4febbeea0a207def9f9cf776ac2f082ec37f556677c7858bc81",
+    "runtime-rs/compatibility.json": "2d1116ef38254e3ea5e4a909f7aa2f7477427abfcd5abfa406b61b1a93de5458",
+    "runtime-rs/src/context.rs": "75d2c5eed73e5c8928df7053d4d4c520e24bdf0c2f0ee4a7f32ee948591bca4f",
+    "runtime-rs/src/context/balance.rs": "db391ebea450f23460fc3b9269d8f30e2ddb00fff32fde5a4620ac4fa4706f71",
+    "runtime-rs/src/context/block_time.rs": "7b6a8faba01fc67fdcb741f099df76df2e73da2ca7e94d4280e0e4bb5ce3cd66",
     "runtime-rs/src/context/cell.rs": "2ef84839492221b9219c6aec08898e6de1390dd87dafa1a828dddbbca159f3ad",
     "runtime-rs/src/context/counter.rs": "125b89ed259fba510f253cd848ee146cacab10f3d5f9c43f85f5898ba78fc3f2",
     "runtime-rs/src/context/event.rs": "3c9ee9ed2b5726be76ec50b0b62f65bf0da25b54b070396ac563a67e2a3f1524",
@@ -184,25 +186,30 @@
     "runtime-rs/src/functional/witness.rs": "43267cfa1f89d3823d2ab7764bbe70fb144834406b1c92b494df61c49fa1fd87",
     "runtime-rs/src/hash_input.rs": "61a039fbed10cc0ec7f6987334d1304d62349b3b0f600d73539f21b9a869f22c",
     "runtime-rs/src/jubjub_scalar.rs": "c652c7da096fe37eb09f96663a63437c3b6a250bd7f985256d460e02f3311a39",
-    "runtime-rs/src/ledger.rs": "cc593458970d888cd0cbdd2b9670a378fcb62422d3b4fa7971bdeb1141240d0d",
+    "runtime-rs/src/ledger.rs": "807dbcaa261aceda87f37812b8ccee661e294ddbe333de4119b7ad70b5bfc25a",
+    "runtime-rs/src/ledger/balance.rs": "efae311634fa29e4c2626b6243175ee3cbbcf2596b9677526eaf937eb3e7d8c0",
+    "runtime-rs/src/ledger/block_time.rs": "f33040b47356c5ce3be0c2614ada8af0530c43e4f2a1c69cec99979a1e859d88",
     "runtime-rs/src/ledger/cell.rs": "90eff71efe570fedab9a5ee3eb0a3f1fc09d3cd6de4cba02c03a33a585a91874",
     "runtime-rs/src/ledger/cell/input_validation.rs": "e01bede2100c80b9714eb02702b10c57493933052619612741f443c9a0108e87",
     "runtime-rs/src/ledger/collections.rs": "194393b9459985f728322aa3b7b34a365c1ced969564c3b080152d9492173771",
     "runtime-rs/src/ledger/collections_input_tests.rs": "3f74d5317c14252b19238542d5a1e00bfe8d6ee384bbe0145692ea2e494be5c7",
     "runtime-rs/src/ledger/counter.rs": "dd8279e7c94010fe518f019d159f763dad79fdd00168287ca6dfa1063d67e650",
     "runtime-rs/src/ledger/event.rs": "bb16343145a9dbed7fd49df49a8354e5cdf9e93dacb4a5cc99f3e59040746cd9",
-    "runtime-rs/src/ledger/kernel.rs": "899e2105ba1e6de9a333ab424ed3ed4cb0a4c435b777d799f6358c49397997fa",
+    "runtime-rs/src/ledger/kernel.rs": "eca90c5178943864e6c11ceadd5af736a8a02f50b596d9a1a9b1301f4412eaa6",
     "runtime-rs/src/ledger/merkle.rs": "ca026bd2d7e76332c7f80573fcbc580024f90661f987896b0234ec78654374b8",
     "runtime-rs/src/ledger/merkle_input_tests.rs": "8a01d2131472ccee9f5bfbc5902e897878f0c7b355c71c79c72a4e8708e50385",
     "runtime-rs/src/ledger/program_path_tests.rs": "ed8ada6b9548bc4442dcfaf21eac1e0862735013ee441aeeca44a623f41d9071",
     "runtime-rs/src/ledger/vm.rs": "407046ed839020793186a8cd1544d56f3d92f0810a8b42e33cedcf078001ed40",
-    "runtime-rs/src/lib.rs": "bf7a92179ca5236bdb8a8a1682401ef3cf44238b5b913c5890b286216d5243da",
+    "runtime-rs/src/lib.rs": "1a64b07a95beea8bd047a63fcf75533811f33ac63c831394af1d0540d45fdb7c",
     "runtime-rs/src/natives.rs": "6bc24b106a3b2e5eb8619082c793b4413f1de24ccbbb437f1cb64938c8cc046b",
     "runtime-rs/src/opaque.rs": "8bc9d528795c1fcfbdef8cc426a249b54f29226df199e88013ae1cb8f8da3021",
     "runtime-rs/src/primitives.rs": "d3027ca8f1d12f935466316c4aad7cb7b316b65e4388df5af55a19d0eacc9f87",
+    "runtime-rs/src/proof_data.rs": "476fe9a62381c0d0c40515c28d38bc2fe1f831afcbf44e71b1378ed72c10bf44",
     "runtime-rs/src/public_state.rs": "f66054c023f38811c5d7b9147657db25438505cd96694bd34460f778cb21eca0",
-    "runtime-rs/src/recording.rs": "c7007b85c18e2df079cfd0fe196117c3545efc10f0f6d16e11cde1eaf7607f29",
-    "runtime-rs/src/recording/kernel.rs": "850c0a5e02a176910c6bac3b4831af7519721c0025ced2f2b0f0fa34c4bb270a",
+    "runtime-rs/src/recording.rs": "ac0bc1354ce95a296e61b70b52c0ca10b34f5767719ce37a723ebb4aea54f6bd",
+    "runtime-rs/src/recording/balance.rs": "c44258bdaad5dd8b439a69fd6999808b96bc0110274ec542a5a366ccdfee456a",
+    "runtime-rs/src/recording/block_time.rs": "db5ac180c5f5da988ff75569c2bd4870f62a57138ecc2db67eca9f0ffc59f1af",
+    "runtime-rs/src/recording/kernel.rs": "6d449cc4d92e1ee9aa2968f5dedcd644c9fb43d8faad961a10a305758534b798",
     "runtime-rs/src/recording/merkle.rs": "59afda92b49883ff0ee9d376de15a40d86f0281f9f4eb31cacbc34514525819f",
     "runtime-rs/src/recording/zswap.rs": "e2cf3d079e95ef379b2c096a61d869891fddce3d9adbace0d92596ccdf4d127e",
     "runtime-rs/src/secp256k1_point.rs": "5c3218c99de80af91c2751fc329a91384e7f5e0da19c987c5de4a8f90ac045bd",
@@ -216,13 +223,13 @@
     "runtime-rs/src/slots/map.rs": "6156845285efb632f1d208c23e92c4305114694a50dd8e2845af21547ad1b170",
     "runtime-rs/src/slots/merkle.rs": "cfa26ac2530c725e8106bd36a18e186a1498e3e012a1b783bff25867a115f2ea",
     "runtime-rs/src/slots/set.rs": "809f3f9631ff4583987eb8b42d3b95c69ca2703d37b0615f604e7ccfed28a07b",
-    "runtime-rs/src/transaction.rs": "d4d2822b9d7c246953c86a7244b73b516f3fe92a16d15639ecdd7e25ae43ab73",
+    "runtime-rs/src/transaction.rs": "4f5ff6507ff3344b97ee7463fa827042695bddd47dd72849e7a1146fb711c1d2",
     "runtime-rs/src/transaction/decoding.rs": "b326af3c62af6b6dca7a582cf6371379a40b64064fdd48b653341d9af3d6921f",
     "runtime-rs/src/transaction/observation.rs": "9643c9096f09a8989b938397171c47d45f1de9e5edccab953283ffd28d618b20",
     "runtime-rs/src/transaction/observation_tests.rs": "f17d4f3ddc6fa314e7dcc7c655f8fcc114b9ea93cfbbacaf59222db112f37da1",
     "runtime-rs/src/transaction/pair.rs": "2c04ad650f38fec2be9e1841dc8e5696adb51042d5880e2e99fa579f3735e48c",
     "runtime-rs/src/transaction/placement.rs": "a6b8ce9a5a2a971f66b81f06870b86252ee410f263d20e25052248c252301426",
-    "runtime-rs/src/transaction/transient_tests.rs": "ee62dd9dad117bc30a529f329c996424866f2a9f6a040e4fd9e592d633869d5a",
+    "runtime-rs/src/transaction/transient_tests.rs": "5f9ca353e3bee760a7570acae509ae7ec99ac95ed4acc04cb6df5f040343256d",
     "runtime-rs/src/transaction/transients.rs": "13a591805c791237d92eff23a3d0a50b9aa68175d100d94f66d9854ac8ed8225",
     "runtime-rs/src/transaction/zswap_tests.rs": "cb34a5a935d4eca4ff7fb4a3399955103b548203def264bdcd2af17e8f63b7b1",
     "runtime-rs/src/zswap.rs": "6b60dc95dbe5b665e6d629ad1afbadd62c51d9e3c55142caf05daef6d6aadfae"

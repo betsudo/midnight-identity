@@ -13,11 +13,11 @@ publish                = false
 identus-crypto            = { workspace = true }
 midnight-did-domain       = { workspace = true }
 midnight-did-method       = { workspace = true }
-midnight-compact-runtime  = { package = "midnight-compact-runtime", git = "https://github.com/betsudo/compact", rev = "d6513a24debac14d43a8199460d9dc2c6d9af2b1", features = [ "experimental-functional" ] }
-midnight-base-crypto      = { version = "=1.1.1", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
-midnight-onchain-runtime  = { version = "=4.0.1", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
-midnight-serialize        = { version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
-midnight-transient-crypto = { version = "=3.1.0", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
+midnight-compact-runtime  = { package = "midnight-compact-runtime", git = "https://github.com/betsudo/compact", rev = "ad3dab2bf78129d122266f57adb5cbc1de2311cb", features = [ "experimental-functional" ] }
+midnight-base-crypto      = { version = "=1.1.1", git = "https://github.com/betsudo/midnight-ledger", rev = "e74466f58bd7c2f9de3acae3aab25cc4da611877" }
+midnight-onchain-runtime  = { version = "=4.0.1", git = "https://github.com/betsudo/midnight-ledger", rev = "e74466f58bd7c2f9de3acae3aab25cc4da611877" }
+midnight-serialize        = { version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "e74466f58bd7c2f9de3acae3aab25cc4da611877" }
+midnight-transient-crypto = { version = "=3.1.0", git = "https://github.com/betsudo/midnight-ledger", rev = "e74466f58bd7c2f9de3acae3aab25cc4da611877" }
 thiserror                 = "2"
 
 [dev-dependencies]

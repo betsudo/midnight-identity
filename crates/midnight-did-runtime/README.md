@@ -65,17 +65,15 @@ midnight-did-runtime = {
 ```
 
 The DID runtime pins the signed Rust AST compiler/runtime source to
-`betsudo/compact@d6513a24debac14d43a8199460d9dc2c6d9af2b1`.
+`betsudo/compact@ad3dab2bf78129d122266f57adb5cbc1de2311cb`.
 Its compiler-emitted receipt selects one coordinated Ledger 9.1.0.2 source
-graph: `betsudo/midnight-ledger@6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6`
-and `betsudo/midnight-zk@bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a`.
+graph: `betsudo/midnight-ledger@e74466f58bd7c2f9de3acae3aab25cc4da611877`
+and `betsudo/midnight-zk@397eb8b2f9b58508d9493e66d9fb09e547161106`.
 That graph contains `midnight-ledger-v9=1.0.2`, `midnight-storage=3.1.0`,
 `midnight-proofs=0.8.2`, and `midnight-zk-stdlib=2.4.0`. The repository pins
 the compiler-only ZKIR parser to 3.2.1 from
-`betsudo/midnight-zkir@3377ad9e48741f60e0aa17010b6f23e34223d906`
-and tests all twelve emitted ZKIR v3 sources. VC and Passport remain on their
-existing Compact/Ledger 8 evidence
-graph; their types never cross the DID runtime boundary.
+`betsudo/midnight-zkir@30210c54e4843615c48528bb7b79fa35718c1313`
+and tests all twelve emitted ZKIR v3 sources. Passport Account and Vault evidence retains its separate Ledger 8 graph.
 
 The supported external-consumer feature cone is native Rust only:
 
