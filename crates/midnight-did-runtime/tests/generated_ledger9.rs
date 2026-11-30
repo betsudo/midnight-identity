@@ -119,7 +119,7 @@ fn generated_compatibility_receipt_pins_ledger9_and_runtime_abi() {
     assert_eq!(compatibility["rust_version"], "1.99");
     assert_eq!(compatibility["ledger_dependencies"]["midnight-ledger-v9"], "=1.0.2");
     assert_eq!(compatibility["ledger_dependencies"]["midnight-storage"], "=3.1.0");
-    assert_eq!(receipt["compiler"]["compact"], "0.31.215");
+    assert_eq!(receipt["compiler"]["compact"], "0.31.223");
     assert_eq!(receipt["compiler"]["language"], "0.28.0");
     assert_eq!(receipt["compiler"]["typescript_runtime"], "0.18.0");
     assert_eq!(

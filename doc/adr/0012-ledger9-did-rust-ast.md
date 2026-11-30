@@ -12,15 +12,17 @@ two different compiler products and their version banners must not be treated
 as interchangeable.
 
 The exact Rust source used here is signed commit
-`d6513a24debac14d43a8199460d9dc2c6d9af2b1` from
-`betsudo/compact`. It identifies Compact 0.31.215, language 0.28.0,
+`5a557a47f95de61ec6a28be3e999c3fe99968f45` from
+`betsudo/compact`. It identifies Compact 0.31.223, language 0.28.0,
 TypeScript runtime 0.18.0, runtime ABI 54, IR schema 20, Rust 1.99, and
 the Ledger 9.1.0.2 compatibility matrix recorded in
 `crates/midnight-did-runtime/assets/rust-compatibility.json`.
 
 ## Decision
 
-The migration is DID-only:
+The original migration was DID-only. The 2026-11-30 compiler refresh also
+regenerates the existing VC Core, DID-binding, and DigitalPassport Rust
+products from their already-pinned sources without changing their semantics:
 
 - generated DID Rust and all twelve ZKIR sources are regenerated from the
   v1.0.0-rc1 contract source;
@@ -50,10 +52,9 @@ The migration is DID-only:
   DTOs are removed from the public runtime API. `Ledger9DidProvider` is the
   documented Ledger 9 replacement boundary; a concrete funded implementation
   remains tracked by issue #9;
-- VC and Passport retain their existing compiler/runtime evidence. Their
-  contracts, package pins, and behavior are unchanged; the two committed VC
-  Rust bindings receive only the import-order normalization produced by the
-  pinned Rust 1.99 formatter so the existing drift gate remains reproducible.
+- VC and Passport retain their existing contract and package pins. Their three
+  committed Rust bindings are byte-for-byte unchanged under the refreshed
+  compiler, so the existing drift gate remains reproducible.
 
 The official Ledger 9 package may retain older proof/transient packages as
 private compatibility implementation details. They are permitted only inside
@@ -109,9 +110,32 @@ exported stateful circuits, all ZKIR v3 sources parse and the repository also
 executes `setAlsoKnownAs` through the generated Rust VM; the other circuits are
 compile/lifecycle-qualified only and are not claimed as proof-qualified.
 
+## 2026-11-30 compiler refresh
+
+Issue #123 advances the signed Rust AST compiler/runtime source from
+`d6513a24debac14d43a8199460d9dc2c6d9af2b1` to
+`5a557a47f95de61ec6a28be3e999c3fe99968f45`, the merge of
+`betsudo/compact#801` and exact head of `codex/rust-backend-ast` at
+qualification time. The compiler banner advances from 0.31.215 to 0.31.223
+and the Rust backend package from 0.2.0 to 0.3.0. The runtime crate remains
+0.2.0 with ABI 54, IR schema 20, Rust 1.99, and the same Ledger 9.1.0.2,
+Midnight ZK, and ZKIR revisions.
+
+Re-running the repository-owned generators changed no DID generated Rust, no
+DID ZKIR artifact, and no VC generated Rust. The generated compatibility
+receipt changes only to identify the refreshed compiler/runtime source files.
+The twelve unchanged DID ZKIR sources total 127,379 bytes. Cargo metadata
+resolves both `midnight-compact-runtime` packages from one exact Compact source
+revision. These are reproducibility observations, not proof-performance or
+live-deployment claims.
+
 ## Rollback
 
-Rollback means reverting this DID-only commit and its generated artifacts.
+Rollback of the 2026-11-30 refresh means restoring
+`d6513a24debac14d43a8199460d9dc2c6d9af2b1`, its lock entries, and its generated
+compatibility receipt. Rollback of the original migration means reverting its
+generated artifacts.
 Ledger 9 state must not be decoded or submitted through the former Ledger 8
 runtime, and a deployed Ledger 9 DID cannot be downgraded in place. VC and
-Passport require no rollback because their graph is unchanged.
+Passport contract semantics require no separate rollback because their sources
+and generated Rust products are unchanged.
