@@ -58,7 +58,7 @@
       repo  = "compact";
       # Native Rust AST runtime from the signed Ledger 9 compatibility
       # checkpoint. Cargo.toml pins this same revision.
-      rev   = "493b2df4a1d85a9fcec7c4ec58deaa2d69327406";
+      rev   = "cccbd4ca77477756bb4d6e04ab84cb091eb81583";
       flake = false;
     };
     compact-did = {
@@ -67,7 +67,7 @@
       repo  = "compact";
       # Rust AST compiler used by DID, VC Core, DID binding, and DigitalPassport
       # compatibility generation.
-      rev   = "493b2df4a1d85a9fcec7c4ec58deaa2d69327406";
+      rev   = "cccbd4ca77477756bb4d6e04ab84cb091eb81583";
     };
   };
 

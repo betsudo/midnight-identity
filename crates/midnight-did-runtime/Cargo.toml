@@ -22,7 +22,7 @@ node-subxt         = [ "dep:futures", "dep:subxt", "dep:tokio" ]
 # The immutable Compact runtime revision is declared at the workspace root.
 # Its sibling macro crate resolves from the same Git checkout. Nix path
 # substitution is available only through the explicit local override wrapper.
-midnight-compact-runtime = { package = "midnight-compact-runtime", git = "https://github.com/betsudo/compact", rev = "493b2df4a1d85a9fcec7c4ec58deaa2d69327406", features = [ "experimental-functional" ] }
+midnight-compact-runtime = { package = "midnight-compact-runtime", git = "https://github.com/betsudo/compact", rev = "cccbd4ca77477756bb4d6e04ab84cb091eb81583", features = [ "experimental-functional" ] }
 
 # Exact Ledger 9.1.0.2 source graph needed by generated.rs and the native
 # backend. Shared workspace names remain on the retained VC/Passport graph;

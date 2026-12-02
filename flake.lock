@@ -79,17 +79,17 @@
         "zkir": "zkir_2"
       },
       "locked": {
-        "lastModified": 1796228984,
-        "narHash": "sha256-0H4ql1kSrnhtejRhNDDVZwrQz+v89QXFbJpB9unRYJg=",
+        "lastModified": 1796231897,
+        "narHash": "sha256-B4jeHjNPRyCv0QQbZF5ZEuYYrB4Nw4/+X37Bl75vVGk=",
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
+        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
+        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
         "type": "github"
       }
     },
@@ -113,17 +113,17 @@
     "compact-runtime-did": {
       "flake": false,
       "locked": {
-        "lastModified": 1796228984,
-        "narHash": "sha256-0H4ql1kSrnhtejRhNDDVZwrQz+v89QXFbJpB9unRYJg=",
+        "lastModified": 1796231897,
+        "narHash": "sha256-B4jeHjNPRyCv0QQbZF5ZEuYYrB4Nw4/+X37Bl75vVGk=",
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
+        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
+        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
         "type": "github"
       }
     },
