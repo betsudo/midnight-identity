@@ -124,11 +124,11 @@ fn generated_compatibility_receipt_pins_ledger9_and_runtime_abi() {
     assert_eq!(receipt["compiler"]["typescript_runtime"], "0.18.0");
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-ledger-v9"]["rev"],
-        "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+        "d7dde1d4cfa8866aab6fd385bc86a86057d115be"
     );
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-proofs"]["rev"],
-        "bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a"
+        "39ced98cf768156b58d28c3d076e5bc229b1bb82"
     );
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-zkir-v2"]["version"],
@@ -136,7 +136,7 @@ fn generated_compatibility_receipt_pins_ledger9_and_runtime_abi() {
     );
     assert_eq!(
         compatibility["ledger_git_sources"]["midnight-zkir-v3"]["rev"],
-        "3377ad9e48741f60e0aa17010b6f23e34223d906"
+        "38c9c083a0a3f28672f39f1c450191c25672213b"
     );
     assert_eq!(runtime::LEDGER_VERSION, "ledger-9.1.0.2");
     assert_eq!(runtime::RUST_RUNTIME_ABI, 54);

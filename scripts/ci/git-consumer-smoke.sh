@@ -5,10 +5,10 @@
 
 set -euo pipefail
 
-compact_revision=5a557a47f95de61ec6a28be3e999c3fe99968f45
-ledger_revision=6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6
-zk_revision=bca8db4d9e2c1ecaa5d1db5ba7a201935b6c6c8a
-zkir_revision=3377ad9e48741f60e0aa17010b6f23e34223d906
+compact_revision=427a4e8d736d9eb320f7cb4b54ade274517e8f95
+ledger_revision=d7dde1d4cfa8866aab6fd385bc86a86057d115be
+zk_revision=39ced98cf768156b58d28c3d076e5bc229b1bb82
+zkir_revision=38c9c083a0a3f28672f39f1c450191c25672213b
 repository_url=https://github.com/betsudo/midnight-identity.git
 revision=
 

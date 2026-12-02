@@ -72,10 +72,10 @@ midnight-passport-vault-source   = { path = "crates/midnight-passport-vault-sour
 # the patch-free ZK graph resolves its 0.8.x proof cohort without root patches.
 [patch.crates-io]
 midnight-proofs-ledger8           = { package = "midnight-proofs", git = "https://github.com/MediaNoxLabs/midnight-zk.git", rev = "532629b044a88473a7175f4a96c2511c91156136" }
-midnight-zkir-ledger9             = { package = "midnight-zkir", version = "=3.2.1", git = "https://github.com/betsudo/midnight-zkir", rev = "3377ad9e48741f60e0aa17010b6f23e34223d906" }
-midnight-base-crypto-ledger9      = { package = "midnight-base-crypto", version = "=1.1.1", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
-midnight-serialize-ledger9        = { package = "midnight-serialize", version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
-midnight-transient-crypto-ledger9 = { package = "midnight-transient-crypto", version = "=3.1.0", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }
+midnight-zkir-ledger9             = { package = "midnight-zkir", version = "=3.2.1", git = "https://github.com/betsudo/midnight-zkir", rev = "38c9c083a0a3f28672f39f1c450191c25672213b" }
+midnight-base-crypto-ledger9      = { package = "midnight-base-crypto", version = "=1.1.1", git = "https://github.com/betsudo/midnight-ledger", rev = "d7dde1d4cfa8866aab6fd385bc86a86057d115be" }
+midnight-serialize-ledger9        = { package = "midnight-serialize", version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "d7dde1d4cfa8866aab6fd385bc86a86057d115be" }
+midnight-transient-crypto-ledger9 = { package = "midnight-transient-crypto", version = "=3.1.0", git = "https://github.com/betsudo/midnight-ledger", rev = "d7dde1d4cfa8866aab6fd385bc86a86057d115be" }
 
 [profile.dev]
 debug = "limited"
