@@ -33,10 +33,10 @@ digital-passport = [  ]
 # The published Passport source is still Ledger 8, but its pure Compact family
 # compiles unchanged when staged with VC Core 1.0.0-rc1. The generated Rust must
 # therefore use the exact Ledger 9 cohort selected by that core.
-midnight-compact-runtime = { package = "midnight-compact-runtime", git = "https://github.com/betsudo/compact", rev = "427a4e8d736d9eb320f7cb4b54ade274517e8f95", features = [ "experimental-functional" ] }
-midnight-base-crypto     = { version = "=1.1.1", git = "https://github.com/betsudo/midnight-ledger", rev = "d7dde1d4cfa8866aab6fd385bc86a86057d115be" }
-midnight-onchain-runtime = { version = "=4.0.1", git = "https://github.com/betsudo/midnight-ledger", rev = "d7dde1d4cfa8866aab6fd385bc86a86057d115be" }
-midnight-serialize       = { version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "d7dde1d4cfa8866aab6fd385bc86a86057d115be" }
+midnight-compact-runtime = { package = "midnight-compact-runtime", git = "https://github.com/betsudo/compact", rev = "5c9fd8827a4af827f6864393c43eed1e7da2a15a", features = [ "experimental-functional" ] }
+midnight-base-crypto     = { version = "=1.1.1", git = "https://github.com/betsudo/midnight-ledger", rev = "1781429cf9f64c222ede0b4ac1fe25b064b9c453" }
+midnight-onchain-runtime = { version = "=4.0.1", git = "https://github.com/betsudo/midnight-ledger", rev = "1781429cf9f64c222ede0b4ac1fe25b064b9c453" }
+midnight-serialize       = { version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "1781429cf9f64c222ede0b4ac1fe25b064b9c453" }
 
 [dev-dependencies]
 # SHA-256 for the deterministic test fixtures ported from the family
