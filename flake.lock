@@ -79,17 +79,17 @@
         "zkir": "zkir_2"
       },
       "locked": {
-        "lastModified": 1796194916,
-        "narHash": "sha256-Dlc92jfha67ccES1k1uDQ+YIB59x5dwQwvXwQvv/oPw=",
+        "lastModified": 1796228984,
+        "narHash": "sha256-0H4ql1kSrnhtejRhNDDVZwrQz+v89QXFbJpB9unRYJg=",
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "427a4e8d736d9eb320f7cb4b54ade274517e8f95",
+        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "427a4e8d736d9eb320f7cb4b54ade274517e8f95",
+        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
         "type": "github"
       }
     },
@@ -113,17 +113,17 @@
     "compact-runtime-did": {
       "flake": false,
       "locked": {
-        "lastModified": 1796194916,
-        "narHash": "sha256-Dlc92jfha67ccES1k1uDQ+YIB59x5dwQwvXwQvv/oPw=",
+        "lastModified": 1796228984,
+        "narHash": "sha256-0H4ql1kSrnhtejRhNDDVZwrQz+v89QXFbJpB9unRYJg=",
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "427a4e8d736d9eb320f7cb4b54ade274517e8f95",
+        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "427a4e8d736d9eb320f7cb4b54ade274517e8f95",
+        "rev": "493b2df4a1d85a9fcec7c4ec58deaa2d69327406",
         "type": "github"
       }
     },
@@ -446,17 +446,17 @@
     "midnight-ledger-v9": {
       "flake": false,
       "locked": {
-        "lastModified": 1796194193,
-        "narHash": "sha256-Qs3t42Z48h26KzP0oXMuWzQIS6QfJgKiDosk0n94yuk=",
+        "lastModified": 1796220402,
+        "narHash": "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=",
         "owner": "betsudo",
         "repo": "midnight-ledger",
-        "rev": "d7dde1d4cfa8866aab6fd385bc86a86057d115be",
+        "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "midnight-ledger",
-        "rev": "d7dde1d4cfa8866aab6fd385bc86a86057d115be",
+        "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453",
         "type": "github"
       }
     },

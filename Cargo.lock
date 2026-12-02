@@ -3004,7 +3004,7 @@ dependencies = [
 [[package]]
 name = "midnight-compact-runtime"
 version = "0.2.0"
-source = "git+https://github.com/betsudo/compact?rev=5c9fd8827a4af827f6864393c43eed1e7da2a15a#5c9fd8827a4af827f6864393c43eed1e7da2a15a"
+source = "git+https://github.com/betsudo/compact?rev=493b2df4a1d85a9fcec7c4ec58deaa2d69327406#493b2df4a1d85a9fcec7c4ec58deaa2d69327406"
 dependencies = [
  "ecdsa 0.16.9",
  "ff 0.13.1",
@@ -3035,7 +3035,7 @@ dependencies = [
 [[package]]
 name = "midnight-compact-runtime-macros"
 version = "0.2.0"
-source = "git+https://github.com/betsudo/compact?rev=5c9fd8827a4af827f6864393c43eed1e7da2a15a#5c9fd8827a4af827f6864393c43eed1e7da2a15a"
+source = "git+https://github.com/betsudo/compact?rev=493b2df4a1d85a9fcec7c4ec58deaa2d69327406#493b2df4a1d85a9fcec7c4ec58deaa2d69327406"
 dependencies = [
  "proc-macro2",
  "quote 1.0.47",

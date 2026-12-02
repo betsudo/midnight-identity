@@ -12,10 +12,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const ledgerRevision = "8655615e7c4cbf3a1187b3203bf72e69dc09b8dc";
 const compactRevision = "32e314770da10cc62dab30dcfeb340ec4c6bcb64";
 const didRevision = "750268664278c162e9171406983dc45f24bb5be7";
-const didCompactRevision = "427a4e8d736d9eb320f7cb4b54ade274517e8f95";
-const ledger9Revision = "d7dde1d4cfa8866aab6fd385bc86a86057d115be";
-const ledger9ZkRevision = "39ced98cf768156b58d28c3d076e5bc229b1bb82";
-const ledger9ZkirRevision = "38c9c083a0a3f28672f39f1c450191c25672213b";
+const didCompactRevision = "493b2df4a1d85a9fcec7c4ec58deaa2d69327406";
+const ledger9Revision = "1781429cf9f64c222ede0b4ac1fe25b064b9c453";
+const ledger9ZkRevision = "642734def83fcaa7c55c2f86976d00ed2af0ff77";
+const ledger9ZkirRevision = "5f3d1a4bf1772070e306552960adc4ce2855e100";
 const proofsRevision = "532629b044a88473a7175f4a96c2511c91156136";
 const ledgerVersions = new Map([
   ["midnight-base-crypto", "1.0.1"],

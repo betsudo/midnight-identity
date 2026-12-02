@@ -65,14 +65,14 @@ midnight-did-runtime = {
 ```
 
 The DID runtime pins the signed Rust AST compiler/runtime source to
-`betsudo/compact@427a4e8d736d9eb320f7cb4b54ade274517e8f95`.
+`betsudo/compact@493b2df4a1d85a9fcec7c4ec58deaa2d69327406`.
 Its compiler-emitted receipt selects one coordinated Ledger 9.1.0.2 source
-graph: `betsudo/midnight-ledger@d7dde1d4cfa8866aab6fd385bc86a86057d115be`
-and `betsudo/midnight-zk@39ced98cf768156b58d28c3d076e5bc229b1bb82`.
+graph: `betsudo/midnight-ledger@1781429cf9f64c222ede0b4ac1fe25b064b9c453`
+and `betsudo/midnight-zk@642734def83fcaa7c55c2f86976d00ed2af0ff77`.
 That graph contains `midnight-ledger-v9=1.0.2`, `midnight-storage=3.1.0`,
 `midnight-proofs=0.8.2`, and `midnight-zk-stdlib=2.4.0`. The repository pins
 the compiler-only ZKIR parser to 3.2.1 from
-`betsudo/midnight-zkir@38c9c083a0a3f28672f39f1c450191c25672213b`
+`betsudo/midnight-zkir@5f3d1a4bf1772070e306552960adc4ce2855e100`
 and tests all twelve emitted ZKIR v3 sources. VC and Passport remain on their
 existing Compact/Ledger 8 evidence
 graph; their types never cross the DID runtime boundary.
