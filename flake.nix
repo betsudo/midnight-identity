@@ -33,7 +33,7 @@
       type  = "github";
       owner = "betsudo";
       repo  = "midnight-ledger";
-      rev   = "1781429cf9f64c222ede0b4ac1fe25b064b9c453";
+      rev   = "054aaad9a514bc2716fbf19649d4831395608738";
       flake = false;
     };
     compact = {
@@ -58,7 +58,7 @@
       repo  = "compact";
       # Native Rust AST runtime from the signed Ledger 9 compatibility
       # checkpoint. Cargo.toml pins this same revision.
-      rev   = "cccbd4ca77477756bb4d6e04ab84cb091eb81583";
+      rev   = "f82efe9a1c79d65d127822ec87f51337dabd329b";
       flake = false;
     };
     compact-did = {
@@ -67,7 +67,7 @@
       repo  = "compact";
       # Rust AST compiler used by DID, VC Core, DID binding, and DigitalPassport
       # compatibility generation.
-      rev   = "cccbd4ca77477756bb4d6e04ab84cb091eb81583";
+      rev   = "f82efe9a1c79d65d127822ec87f51337dabd329b";
     };
   };
 

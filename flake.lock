@@ -79,17 +79,17 @@
         "zkir": "zkir_2"
       },
       "locked": {
-        "lastModified": 1796231897,
-        "narHash": "sha256-B4jeHjNPRyCv0QQbZF5ZEuYYrB4Nw4/+X37Bl75vVGk=",
+        "lastModified": 1796267068,
+        "narHash": "sha256-LYh/2+sspJ3dhtA4X8XywR4KXePmOhyGv0YJpXO9pHs=",
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
+        "rev": "f82efe9a1c79d65d127822ec87f51337dabd329b",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
+        "rev": "f82efe9a1c79d65d127822ec87f51337dabd329b",
         "type": "github"
       }
     },
@@ -113,17 +113,17 @@
     "compact-runtime-did": {
       "flake": false,
       "locked": {
-        "lastModified": 1796231897,
-        "narHash": "sha256-B4jeHjNPRyCv0QQbZF5ZEuYYrB4Nw4/+X37Bl75vVGk=",
+        "lastModified": 1796267068,
+        "narHash": "sha256-LYh/2+sspJ3dhtA4X8XywR4KXePmOhyGv0YJpXO9pHs=",
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
+        "rev": "f82efe9a1c79d65d127822ec87f51337dabd329b",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "compact",
-        "rev": "cccbd4ca77477756bb4d6e04ab84cb091eb81583",
+        "rev": "f82efe9a1c79d65d127822ec87f51337dabd329b",
         "type": "github"
       }
     },
@@ -450,13 +450,13 @@
         "narHash": "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=",
         "owner": "betsudo",
         "repo": "midnight-ledger",
-        "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453",
+        "rev": "054aaad9a514bc2716fbf19649d4831395608738",
         "type": "github"
       },
       "original": {
         "owner": "betsudo",
         "repo": "midnight-ledger",
-        "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453",
+        "rev": "054aaad9a514bc2716fbf19649d4831395608738",
         "type": "github"
       }
     },
