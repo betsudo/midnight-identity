@@ -8,11 +8,13 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
+use midnight_coin_structure::contract::ContractAddress;
 
 pub use midnight_compact_runtime::ledger::{ChargedState as RawChargedState, DefaultDB as RawDb};
 use midnight_compact_runtime::ledger::{ChargedState, DefaultDB, StateValue};
 
 use crate::contract_call::{DidContractCall, DidLedgerSnapshot};
+use crate::maintenance::{DidMaintenanceAuthority, DidMaintenanceState, SignedDidMaintenanceUpdate};
 
 fn empty_charged_state<D: midnight_compact_runtime::ledger::DB>() -> ChargedState<D> {
     ChargedState::new(StateValue::Null)
@@ -150,6 +152,22 @@ pub trait Backend: Send + Sync {
 pub struct DidDeploymentRequest {
     /// Optional client correlation id; never interpreted by the contract.
     pub correlation_id: Option<String>,
+    /// Public Ledger 9 contract-maintenance committee metadata.
+    ///
+    /// Signers and secret keys remain inside the provider's custody boundary.
+    pub maintenance_authority: Option<DidMaintenanceAuthority>,
+}
+
+impl DidDeploymentRequest {
+    /// Validate deployment-only invariants before invoking custody or proving.
+    pub fn validate(&self) -> Result<(), BackendError> {
+        if let Some(authority) = &self.maintenance_authority {
+            authority
+                .require_deployment_counter()
+                .map_err(|error| BackendError::Other(error.to_string()))?;
+        }
+        Ok(())
+    }
 }
 
 /// Ledger 9 custody/proof/submission boundary.
@@ -165,6 +183,13 @@ pub trait Ledger9DidProvider: Send + Sync {
 
     /// Execute, prove, submit, and finalize one generated DID circuit call.
     async fn execute(&self, call: DidContractCall) -> Result<LedgerFinalityReceipt, BackendError>;
+
+    /// Fund, submit, and finalize a signed Ledger 9 maintenance update.
+    async fn maintain(&self, _update: SignedDidMaintenanceUpdate) -> Result<LedgerFinalityReceipt, BackendError> {
+        Err(BackendError::Unsupported(
+            "contract maintenance is not implemented by this provider".into(),
+        ))
+    }
 }
 
 /// Indexer/public-data boundary for Ledger 9.
@@ -181,6 +206,11 @@ pub trait LedgerIndexerProvider: Send + Sync {
     /// Decode the portable DID snapshot.
     async fn read_snapshot(&self) -> Result<DidLedgerSnapshot, BackendError> {
         crate::state_decode::decode_ledger_snapshot(&self.read_state().await?)
+    }
+
+    /// Decode live contract-maintenance authority and verifier metadata.
+    async fn read_maintenance_state(&self, address: ContractAddress) -> Result<DidMaintenanceState, BackendError> {
+        DidMaintenanceState::from_bytes(address, &self.read_state_bytes().await?)
     }
 
     /// Confirm the finalized transaction is reflected by the indexer.
@@ -237,9 +267,25 @@ impl LiveBackend {
 
     /// Deploy a generated DID contract and reconcile its final state.
     pub async fn submit_deployment(&self, request: DidDeploymentRequest) -> Result<FinalizedTxData, BackendError> {
+        request.validate()?;
         let providers = self.providers()?;
         let receipt = providers.executor.deploy(request).await?;
         self.reconcile_receipt(receipt).await
+    }
+
+    /// Submit an authorized maintenance update and reconcile finality.
+    pub async fn submit_maintenance(
+        &self,
+        update: SignedDidMaintenanceUpdate,
+    ) -> Result<FinalizedTxData, BackendError> {
+        let providers = self.providers()?;
+        let receipt = providers.executor.maintain(update).await?;
+        self.reconcile_receipt(receipt).await
+    }
+
+    /// Read live public contract-maintenance state from the indexer.
+    pub async fn read_maintenance_state(&self, address: ContractAddress) -> Result<DidMaintenanceState, BackendError> {
+        self.providers()?.indexer.read_maintenance_state(address).await
     }
 
     /// Reconcile a previously finalized receipt without resubmission.
@@ -439,6 +485,10 @@ impl Backend for ResolverBackend {
 mod tests {
     use super::*;
 
+    use midnight_base_crypto::schnorr::SigningKey;
+    use midnight_onchain_runtime::state::ContractMaintenanceVerifyingKey;
+    use rand::SeedableRng;
+
     #[derive(Default)]
     struct FakeExecutor {
         calls: Mutex<Vec<DidContractCall>>,
@@ -561,6 +611,34 @@ mod tests {
             &[DidContractCall::Deactivate]
         );
         assert_eq!(indexer.reconciled.lock().unwrap().as_slice(), &[receipt("call")]);
+    }
+
+    #[test]
+    fn live_backend_forwards_public_deployment_authority() {
+        let executor = Arc::new(FakeExecutor::default());
+        let indexer = Arc::new(FakeIndexer::default());
+        let backend = LiveBackend::with_providers(LiveProviders::new(executor.clone(), indexer));
+        let signer = SigningKey::sample(rand::rngs::StdRng::seed_from_u64(125));
+        let authority = DidMaintenanceAuthority::for_deployment(
+            vec![ContractMaintenanceVerifyingKey::Schnorr(signer.verifying_key())],
+            1,
+        )
+        .unwrap();
+
+        runtime()
+            .block_on(backend.submit_deployment(DidDeploymentRequest {
+                correlation_id: Some("custom-cma".into()),
+                maintenance_authority: Some(authority.clone()),
+            }))
+            .unwrap();
+
+        assert_eq!(
+            executor.deployments.lock().unwrap().as_slice(),
+            &[DidDeploymentRequest {
+                correlation_id: Some("custom-cma".into()),
+                maintenance_authority: Some(authority),
+            }]
+        );
     }
 
     #[test]

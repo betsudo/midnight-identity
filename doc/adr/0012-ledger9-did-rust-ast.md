@@ -69,6 +69,23 @@ TypeScript rules: controller and recovery authority keys are custody-owned,
 must be distinct, timestamps are witnessed, and the identifier comes from
 `kernel.self()`.
 
+## Contract maintenance authority boundary
+
+Ledger 9 contract maintenance is exposed through the reusable
+`midnight-did-runtime::maintenance` API. A deployment may supply public
+committee keys and a threshold, while secret keys remain behind asynchronous
+signer handles. The runtime can inspect the live committee, replay counter,
+and installed verifier keys; compose bounded insert, remove, ordered
+remove/insert replacement, and authority-rotation updates; and locally check
+threshold signatures before passing the Ledger-native update to an injected
+provider. The provider remains responsible for funding, consent, submission,
+finality, and custody.
+
+Verifier maintenance preserves the contract address but cannot migrate an
+incompatible Compact public-state schema. Exact release-to-release
+qualification and rollback rules are recorded in
+`doc/research/2026-12-09-ledger9-did-cma-and-upgrade-compatibility.md`.
+
 ## Qualification and limits
 
 Local arm64 qualification covers constructor layout, controller/recovery

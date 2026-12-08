@@ -78,9 +78,14 @@ mod slot {
 /// tag prefix), so a version mismatch with the pinned ledger crates
 /// fails loudly rather than mis-decoding.
 pub fn charged_state_from_bytes(bytes: &[u8]) -> Result<ChargedState<DefaultDB>, BackendError> {
-    let contract_state: ContractState<DefaultDB> = midnight_serialize::tagged_deserialize(&mut &bytes[..])
-        .map_err(|e| BackendError::Decode(format!("ContractState deserialize failed: {e}")))?;
-    Ok(contract_state.data)
+    Ok(contract_state_from_bytes(bytes)?.data)
+}
+
+/// Deserialize the full Ledger 9 contract state, including maintenance
+/// authority, verifier keys, and balances.
+pub fn contract_state_from_bytes(bytes: &[u8]) -> Result<ContractState<DefaultDB>, BackendError> {
+    midnight_serialize::tagged_deserialize(&mut &bytes[..])
+        .map_err(|e| BackendError::Decode(format!("ContractState deserialize failed: {e}")))
 }
 
 /// Project a charged contract state into a [`DidLedgerSnapshot`].

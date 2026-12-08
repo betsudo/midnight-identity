@@ -22,6 +22,7 @@ pub mod contract_call;
 pub mod contract_wrapper;
 pub mod identifier_bridge;
 pub mod ledger9_signing;
+pub mod maintenance;
 pub mod operation_journal;
 pub mod state_decode;
 
@@ -35,6 +36,12 @@ pub use contract_call::{
     SchnorrJubjubDigest, SchnorrJubjubSignature, SetMutation, ValidationError,
 };
 pub use contract_wrapper::Contract;
+pub use maintenance::{
+    DidContractAddress, DidContractEntryPoint, DidInstalledVerifier, DidMaintenanceAuthority, DidMaintenanceError,
+    DidMaintenancePlan, DidMaintenanceSignature, DidMaintenanceSigner, DidMaintenanceSigningRequest,
+    DidMaintenanceState, DidMaintenanceVerifyingKey, DidVerifierVersion, DidVersionedVerifierKey,
+    SignedDidMaintenanceUpdate,
+};
 
 #[cfg(test)]
 mod tests {

@@ -39,6 +39,11 @@ Rust port. This is the only crate in the workspace that touches
   receipt for Ledger 9.1.0.2 / runtime ABI 54.
 - `ledger9_signing` — the TypeScript-compatible controller/recovery signer on
   Ledger 9 curve types. The Ledger 8 helper remains isolated for VC consumers.
+- `maintenance` — public Ledger 9 contract-maintenance authority metadata,
+  full-state inspection, stale-counter-safe verifier/authority update planning,
+  and protected signer callbacks. Applications retain custody, funding,
+  consent, submission, and rollout ownership; see the
+  [upgrade compatibility receipt](../../doc/research/2026-12-09-ledger9-did-cma-and-upgrade-compatibility.md).
 - `examples/generate_ledger9_fixture.rs` — deterministic regeneration of the
   v8 tagged state capture used by indexer and resolver integration tests.
 
