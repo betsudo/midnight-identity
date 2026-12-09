@@ -8,11 +8,13 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
+use midnight_coin_structure::contract::ContractAddress;
 
 pub use midnight_compact_runtime::ledger::{ChargedState as RawChargedState, DefaultDB as RawDb};
 use midnight_compact_runtime::ledger::{ChargedState, DefaultDB, StateValue};
 
 use crate::contract_call::{DidContractCall, DidLedgerSnapshot};
+use crate::maintenance::{DidMaintenanceAuthority, DidMaintenanceState, SignedDidMaintenanceUpdate};
 
 fn empty_charged_state<D: midnight_compact_runtime::ledger::DB>() -> ChargedState<D> {
     ChargedState::new(StateValue::Null)
@@ -150,6 +152,22 @@ pub trait Backend: Send + Sync {
 pub struct DidDeploymentRequest {
     /// Optional client correlation id; never interpreted by the contract.
     pub correlation_id: Option<String>,
+    /// Public Ledger 9 contract-maintenance committee metadata.
+    ///
+    /// Signers and secret keys remain inside the provider's custody boundary.
+    pub maintenance_authority: Option<DidMaintenanceAuthority>,
+}
+
+impl DidDeploymentRequest {
+    /// Validate deployment-only invariants before invoking custody or proving.
+    pub fn validate(&self) -> Result<(), BackendError> {
+        if let Some(authority) = &self.maintenance_authority {
+            authority
+                .require_deployment_counter()
+                .map_err(|error| BackendError::Other(error.to_string()))?;
+        }
+        Ok(())
+    }
 }
 
 /// Ledger 9 custody/proof/submission boundary.
@@ -165,6 +183,13 @@ pub trait Ledger9DidProvider: Send + Sync {
 
     /// Execute, prove, submit, and finalize one generated DID circuit call.
     async fn execute(&self, call: DidContractCall) -> Result<LedgerFinalityReceipt, BackendError>;
+
+    /// Fund, submit, and finalize a signed Ledger 9 maintenance update.
+    async fn maintain(&self, _update: SignedDidMaintenanceUpdate) -> Result<LedgerFinalityReceipt, BackendError> {
+        Err(BackendError::Unsupported(
+            "contract maintenance is not implemented by this provider".into(),
+        ))
+    }
 }
 
 /// Indexer/public-data boundary for Ledger 9.
@@ -172,6 +197,13 @@ pub trait Ledger9DidProvider: Send + Sync {
 pub trait LedgerIndexerProvider: Send + Sync {
     /// Read serialized `ContractState` bytes.
     async fn read_state_bytes(&self) -> Result<Vec<u8>, BackendError>;
+
+    /// Read serialized `ContractState` bytes for one explicit contract.
+    ///
+    /// This address-bearing port is mandatory for maintenance reads. It must
+    /// query the requested contract rather than a provider-global or cached
+    /// default. The decoded DID identifier is independently verified below.
+    async fn read_contract_state_bytes(&self, address: ContractAddress) -> Result<Vec<u8>, BackendError>;
 
     /// Decode raw contract state.
     async fn read_state(&self) -> Result<ChargedState<DefaultDB>, BackendError> {
@@ -181,6 +213,11 @@ pub trait LedgerIndexerProvider: Send + Sync {
     /// Decode the portable DID snapshot.
     async fn read_snapshot(&self) -> Result<DidLedgerSnapshot, BackendError> {
         crate::state_decode::decode_ledger_snapshot(&self.read_state().await?)
+    }
+
+    /// Decode live contract-maintenance authority and verifier metadata.
+    async fn read_maintenance_state(&self, address: ContractAddress) -> Result<DidMaintenanceState, BackendError> {
+        DidMaintenanceState::from_bytes(address, &self.read_contract_state_bytes(address).await?)
     }
 
     /// Confirm the finalized transaction is reflected by the indexer.
@@ -237,9 +274,25 @@ impl LiveBackend {
 
     /// Deploy a generated DID contract and reconcile its final state.
     pub async fn submit_deployment(&self, request: DidDeploymentRequest) -> Result<FinalizedTxData, BackendError> {
+        request.validate()?;
         let providers = self.providers()?;
         let receipt = providers.executor.deploy(request).await?;
         self.reconcile_receipt(receipt).await
+    }
+
+    /// Submit an authorized maintenance update and reconcile finality.
+    pub async fn submit_maintenance(
+        &self,
+        update: SignedDidMaintenanceUpdate,
+    ) -> Result<FinalizedTxData, BackendError> {
+        let providers = self.providers()?;
+        let receipt = providers.executor.maintain(update).await?;
+        self.reconcile_receipt(receipt).await
+    }
+
+    /// Read live public contract-maintenance state from the indexer.
+    pub async fn read_maintenance_state(&self, address: ContractAddress) -> Result<DidMaintenanceState, BackendError> {
+        self.providers()?.indexer.read_maintenance_state(address).await
     }
 
     /// Reconcile a previously finalized receipt without resubmission.
@@ -439,6 +492,12 @@ impl Backend for ResolverBackend {
 mod tests {
     use super::*;
 
+    use midnight_base_crypto::schnorr::SigningKey;
+    use midnight_compact_runtime::FixedBytes;
+    use midnight_compact_runtime::ledger::{ContractState, constructor_cell};
+    use midnight_onchain_runtime::state::{ContractMaintenanceAuthority, ContractMaintenanceVerifyingKey};
+    use rand::{Rng, SeedableRng};
+
     #[derive(Default)]
     struct FakeExecutor {
         calls: Mutex<Vec<DidContractCall>>,
@@ -483,6 +542,12 @@ mod tests {
             Err(BackendError::Unsupported("fake indexer has no serialized state".into()))
         }
 
+        async fn read_contract_state_bytes(&self, _address: ContractAddress) -> Result<Vec<u8>, BackendError> {
+            Err(BackendError::Unsupported(
+                "fake indexer has no serialized contract state".into(),
+            ))
+        }
+
         async fn read_state(&self) -> Result<ChargedState<DefaultDB>, BackendError> {
             Ok(empty_charged_state())
         }
@@ -498,6 +563,58 @@ mod tests {
                 None => Ok(()),
             }
         }
+    }
+
+    struct MismatchedContractIndexer {
+        returned_state: Vec<u8>,
+        requests: Mutex<Vec<ContractAddress>>,
+    }
+
+    #[async_trait]
+    impl LedgerIndexerProvider for MismatchedContractIndexer {
+        async fn read_state_bytes(&self) -> Result<Vec<u8>, BackendError> {
+            Err(BackendError::Unsupported("use address-aware contract reads".into()))
+        }
+
+        async fn read_contract_state_bytes(&self, address: ContractAddress) -> Result<Vec<u8>, BackendError> {
+            self.requests.lock().unwrap().push(address);
+            Ok(self.returned_state.clone())
+        }
+
+        async fn reconcile_finality(&self, _receipt: &LedgerFinalityReceipt) -> Result<(), BackendError> {
+            Ok(())
+        }
+    }
+
+    fn address(seed: u64) -> ContractAddress {
+        rand::rngs::StdRng::seed_from_u64(seed).r#gen()
+    }
+
+    fn contract_state_bytes(address: ContractAddress, authority: &DidMaintenanceAuthority) -> Vec<u8> {
+        let chunk0: StateValue<DefaultDB> = StateValue::Array(
+            vec![
+                StateValue::Null,
+                StateValue::Null,
+                StateValue::Null,
+                constructor_cell(crate::types::ContractAddress {
+                    bytes: FixedBytes(address.0.0),
+                }),
+            ]
+            .into(),
+        );
+        let data = StateValue::Array(vec![chunk0, StateValue::Array(Vec::new().into())].into());
+        let state = ContractState::new(
+            data,
+            Default::default(),
+            ContractMaintenanceAuthority {
+                committee: authority.committee().to_vec(),
+                threshold: authority.threshold(),
+                counter: authority.counter(),
+            },
+        );
+        let mut bytes = Vec::new();
+        midnight_serialize::tagged_serialize(&state, &mut bytes).unwrap();
+        bytes
     }
 
     fn receipt(kind: &str) -> LedgerFinalityReceipt {
@@ -561,6 +678,68 @@ mod tests {
             &[DidContractCall::Deactivate]
         );
         assert_eq!(indexer.reconciled.lock().unwrap().as_slice(), &[receipt("call")]);
+    }
+
+    #[test]
+    fn live_backend_forwards_public_deployment_authority() {
+        let executor = Arc::new(FakeExecutor::default());
+        let indexer = Arc::new(FakeIndexer::default());
+        let backend = LiveBackend::with_providers(LiveProviders::new(executor.clone(), indexer));
+        let signer = SigningKey::sample(rand::rngs::StdRng::seed_from_u64(125));
+        let authority = DidMaintenanceAuthority::for_deployment(
+            vec![ContractMaintenanceVerifyingKey::Schnorr(signer.verifying_key())],
+            1,
+        )
+        .unwrap();
+
+        runtime()
+            .block_on(backend.submit_deployment(DidDeploymentRequest {
+                correlation_id: Some("custom-cma".into()),
+                maintenance_authority: Some(authority.clone()),
+            }))
+            .unwrap();
+
+        assert_eq!(
+            executor.deployments.lock().unwrap().as_slice(),
+            &[DidDeploymentRequest {
+                correlation_id: Some("custom-cma".into()),
+                maintenance_authority: Some(authority),
+            }]
+        );
+    }
+
+    #[test]
+    fn maintenance_read_rejects_state_for_another_did_with_same_authority_and_counter() {
+        let signer = SigningKey::sample(rand::rngs::StdRng::seed_from_u64(126));
+        let shared_authority = DidMaintenanceAuthority::for_deployment(
+            vec![ContractMaintenanceVerifyingKey::Schnorr(signer.verifying_key())],
+            1,
+        )
+        .unwrap();
+        let requested_a = address(1_250);
+        let returned_b = address(1_251);
+        let expected_a =
+            DidMaintenanceState::from_bytes(requested_a, &contract_state_bytes(requested_a, &shared_authority))
+                .unwrap();
+        let returned_b_bytes = contract_state_bytes(returned_b, &shared_authority);
+        let decoded_b = DidMaintenanceState::from_bytes(returned_b, &returned_b_bytes).unwrap();
+        assert_eq!(expected_a.authority(), decoded_b.authority());
+        let indexer = Arc::new(MismatchedContractIndexer {
+            returned_state: returned_b_bytes,
+            requests: Mutex::new(Vec::new()),
+        });
+        let backend =
+            LiveBackend::with_providers(LiveProviders::new(Arc::new(FakeExecutor::default()), indexer.clone()));
+
+        let error = runtime()
+            .block_on(backend.read_maintenance_state(requested_a))
+            .unwrap_err();
+
+        assert!(matches!(
+            error,
+            BackendError::Decode(message) if message.contains("DID state address mismatch")
+        ));
+        assert_eq!(indexer.requests.lock().unwrap().as_slice(), &[requested_a]);
     }
 
     #[test]

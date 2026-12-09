@@ -44,6 +44,8 @@
 
 use std::collections::BTreeMap;
 
+use midnight_base_crypto::hash::HashOutput;
+use midnight_coin_structure::contract::ContractAddress;
 use midnight_compact_runtime::JubjubPoint;
 use midnight_compact_runtime::fab::AlignedValue;
 use midnight_compact_runtime::ledger::{ChargedState, ContractState, DefaultDB, LedgerArray, StateValue};
@@ -78,9 +80,26 @@ mod slot {
 /// tag prefix), so a version mismatch with the pinned ledger crates
 /// fails loudly rather than mis-decoding.
 pub fn charged_state_from_bytes(bytes: &[u8]) -> Result<ChargedState<DefaultDB>, BackendError> {
-    let contract_state: ContractState<DefaultDB> = midnight_serialize::tagged_deserialize(&mut &bytes[..])
-        .map_err(|e| BackendError::Decode(format!("ContractState deserialize failed: {e}")))?;
-    Ok(contract_state.data)
+    Ok(contract_state_from_bytes(bytes)?.data)
+}
+
+/// Deserialize the full Ledger 9 contract state, including maintenance
+/// authority, verifier keys, and balances.
+pub fn contract_state_from_bytes(bytes: &[u8]) -> Result<ContractState<DefaultDB>, BackendError> {
+    midnight_serialize::tagged_deserialize(&mut &bytes[..])
+        .map_err(|e| BackendError::Decode(format!("ContractState deserialize failed: {e}")))
+}
+
+/// Read the DID identifier embedded in public contract state as its Ledger
+/// contract address.
+///
+/// Indexers are allowed to multiplex many contract states. Callers must
+/// compare this value with the address they requested before using authority
+/// metadata or composing address-bound maintenance signatures.
+pub fn did_contract_address(state: &ContractState<DefaultDB>) -> Result<ContractAddress, BackendError> {
+    let view = PublicStateView::from(state.data.get_ref());
+    let id = view.id().map_err(|error| decode_err("id", &error))?;
+    Ok(ContractAddress(HashOutput(id.bytes.0)))
 }
 
 /// Project a charged contract state into a [`DidLedgerSnapshot`].
