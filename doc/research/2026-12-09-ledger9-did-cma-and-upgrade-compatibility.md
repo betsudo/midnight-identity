@@ -15,10 +15,13 @@ maintenance transaction without taking custody from applications:
 
 - deployment accepts a public committee and threshold at counter zero;
 - `DidMaintenanceState` decodes the live committee, threshold, counter, and
-  installed V3/V4 verifier keys from the full tagged `ContractState`;
+  installed V3/V4 verifier keys from the full tagged `ContractState`; its
+  address-bearing indexer read fails closed unless the public DID `id` cell
+  matches the requested contract address;
 - `DidMaintenancePlan` rejects stale counters and composes bounded verifier
   insertion, removal, ordered remove-then-insert replacement, and committee
-  rotation;
+  rotation. A plan permits one mutation per entry-point/version slot and is
+  capped at 64 Ledger operations;
 - `DidMaintenanceSigner` is an asynchronous callback/handle that exposes only
   its public committee key and signs the canonical Ledger envelope. Secret
   key bytes cannot be requested from this API;

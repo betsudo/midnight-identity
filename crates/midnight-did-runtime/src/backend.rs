@@ -198,6 +198,13 @@ pub trait LedgerIndexerProvider: Send + Sync {
     /// Read serialized `ContractState` bytes.
     async fn read_state_bytes(&self) -> Result<Vec<u8>, BackendError>;
 
+    /// Read serialized `ContractState` bytes for one explicit contract.
+    ///
+    /// This address-bearing port is mandatory for maintenance reads. It must
+    /// query the requested contract rather than a provider-global or cached
+    /// default. The decoded DID identifier is independently verified below.
+    async fn read_contract_state_bytes(&self, address: ContractAddress) -> Result<Vec<u8>, BackendError>;
+
     /// Decode raw contract state.
     async fn read_state(&self) -> Result<ChargedState<DefaultDB>, BackendError> {
         crate::state_decode::charged_state_from_bytes(&self.read_state_bytes().await?)
@@ -210,7 +217,7 @@ pub trait LedgerIndexerProvider: Send + Sync {
 
     /// Decode live contract-maintenance authority and verifier metadata.
     async fn read_maintenance_state(&self, address: ContractAddress) -> Result<DidMaintenanceState, BackendError> {
-        DidMaintenanceState::from_bytes(address, &self.read_state_bytes().await?)
+        DidMaintenanceState::from_bytes(address, &self.read_contract_state_bytes(address).await?)
     }
 
     /// Confirm the finalized transaction is reflected by the indexer.
@@ -486,8 +493,10 @@ mod tests {
     use super::*;
 
     use midnight_base_crypto::schnorr::SigningKey;
-    use midnight_onchain_runtime::state::ContractMaintenanceVerifyingKey;
-    use rand::SeedableRng;
+    use midnight_compact_runtime::FixedBytes;
+    use midnight_compact_runtime::ledger::{ContractState, constructor_cell};
+    use midnight_onchain_runtime::state::{ContractMaintenanceAuthority, ContractMaintenanceVerifyingKey};
+    use rand::{Rng, SeedableRng};
 
     #[derive(Default)]
     struct FakeExecutor {
@@ -533,6 +542,12 @@ mod tests {
             Err(BackendError::Unsupported("fake indexer has no serialized state".into()))
         }
 
+        async fn read_contract_state_bytes(&self, _address: ContractAddress) -> Result<Vec<u8>, BackendError> {
+            Err(BackendError::Unsupported(
+                "fake indexer has no serialized contract state".into(),
+            ))
+        }
+
         async fn read_state(&self) -> Result<ChargedState<DefaultDB>, BackendError> {
             Ok(empty_charged_state())
         }
@@ -548,6 +563,58 @@ mod tests {
                 None => Ok(()),
             }
         }
+    }
+
+    struct MismatchedContractIndexer {
+        returned_state: Vec<u8>,
+        requests: Mutex<Vec<ContractAddress>>,
+    }
+
+    #[async_trait]
+    impl LedgerIndexerProvider for MismatchedContractIndexer {
+        async fn read_state_bytes(&self) -> Result<Vec<u8>, BackendError> {
+            Err(BackendError::Unsupported("use address-aware contract reads".into()))
+        }
+
+        async fn read_contract_state_bytes(&self, address: ContractAddress) -> Result<Vec<u8>, BackendError> {
+            self.requests.lock().unwrap().push(address);
+            Ok(self.returned_state.clone())
+        }
+
+        async fn reconcile_finality(&self, _receipt: &LedgerFinalityReceipt) -> Result<(), BackendError> {
+            Ok(())
+        }
+    }
+
+    fn address(seed: u64) -> ContractAddress {
+        rand::rngs::StdRng::seed_from_u64(seed).r#gen()
+    }
+
+    fn contract_state_bytes(address: ContractAddress, authority: &DidMaintenanceAuthority) -> Vec<u8> {
+        let chunk0: StateValue<DefaultDB> = StateValue::Array(
+            vec![
+                StateValue::Null,
+                StateValue::Null,
+                StateValue::Null,
+                constructor_cell(crate::types::ContractAddress {
+                    bytes: FixedBytes(address.0.0),
+                }),
+            ]
+            .into(),
+        );
+        let data = StateValue::Array(vec![chunk0, StateValue::Array(Vec::new().into())].into());
+        let state = ContractState::new(
+            data,
+            Default::default(),
+            ContractMaintenanceAuthority {
+                committee: authority.committee().to_vec(),
+                threshold: authority.threshold(),
+                counter: authority.counter(),
+            },
+        );
+        let mut bytes = Vec::new();
+        midnight_serialize::tagged_serialize(&state, &mut bytes).unwrap();
+        bytes
     }
 
     fn receipt(kind: &str) -> LedgerFinalityReceipt {
@@ -639,6 +706,40 @@ mod tests {
                 maintenance_authority: Some(authority),
             }]
         );
+    }
+
+    #[test]
+    fn maintenance_read_rejects_state_for_another_did_with_same_authority_and_counter() {
+        let signer = SigningKey::sample(rand::rngs::StdRng::seed_from_u64(126));
+        let shared_authority = DidMaintenanceAuthority::for_deployment(
+            vec![ContractMaintenanceVerifyingKey::Schnorr(signer.verifying_key())],
+            1,
+        )
+        .unwrap();
+        let requested_a = address(1_250);
+        let returned_b = address(1_251);
+        let expected_a =
+            DidMaintenanceState::from_bytes(requested_a, &contract_state_bytes(requested_a, &shared_authority))
+                .unwrap();
+        let returned_b_bytes = contract_state_bytes(returned_b, &shared_authority);
+        let decoded_b = DidMaintenanceState::from_bytes(returned_b, &returned_b_bytes).unwrap();
+        assert_eq!(expected_a.authority(), decoded_b.authority());
+        let indexer = Arc::new(MismatchedContractIndexer {
+            returned_state: returned_b_bytes,
+            requests: Mutex::new(Vec::new()),
+        });
+        let backend =
+            LiveBackend::with_providers(LiveProviders::new(Arc::new(FakeExecutor::default()), indexer.clone()));
+
+        let error = runtime()
+            .block_on(backend.read_maintenance_state(requested_a))
+            .unwrap_err();
+
+        assert!(matches!(
+            error,
+            BackendError::Decode(message) if message.contains("DID state address mismatch")
+        ));
+        assert_eq!(indexer.requests.lock().unwrap().as_slice(), &[requested_a]);
     }
 
     #[test]

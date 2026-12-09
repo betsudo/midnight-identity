@@ -41,8 +41,10 @@ Rust port. This is the only crate in the workspace that touches
   Ledger 9 curve types. The Ledger 8 helper remains isolated for VC consumers.
 - `maintenance` — public Ledger 9 contract-maintenance authority metadata,
   full-state inspection, stale-counter-safe verifier/authority update planning,
-  and protected signer callbacks. Applications retain custody, funding,
-  consent, submission, and rollout ownership; see the
+  and protected signer callbacks. Address-bearing indexer reads are checked
+  against the DID id embedded in public state, and plans are capped at 64
+  Ledger operations with at most one mutation per verifier slot. Applications
+  retain custody, funding, consent, submission, and rollout ownership; see the
   [upgrade compatibility receipt](../../doc/research/2026-12-09-ledger9-did-cma-and-upgrade-compatibility.md).
 - `examples/generate_ledger9_fixture.rs` — deterministic regeneration of the
   v8 tagged state capture used by indexer and resolver integration tests.

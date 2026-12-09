@@ -30,6 +30,13 @@ pub type DidMaintenanceSignature = Signature;
 /// Versioned verifier key installed for a Compact circuit.
 pub type DidVersionedVerifierKey = ContractOperationVersionedVerifierKey;
 
+/// Maximum number of Ledger operations in one DID maintenance update.
+///
+/// A verifier replacement consumes two operations: ordered remove then
+/// insert. The cap bounds memory, signing-envelope size, and downstream proof
+/// work before custody callbacks are invoked.
+pub const MAX_DID_MAINTENANCE_OPERATIONS: usize = 64;
+
 /// Errors raised while reading, composing, or authorizing maintenance.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum DidMaintenanceError {
@@ -64,6 +71,17 @@ pub enum DidMaintenanceError {
     /// At least one bounded maintenance operation is required.
     #[error("maintenance update must contain at least one operation")]
     EmptyUpdate,
+    /// A decoded state belongs to a different contract than the one requested.
+    #[error("DID state address mismatch: requested {requested:?}, decoded {actual:?}")]
+    ContractAddressMismatch {
+        /// Address requested from the indexer.
+        requested: ContractAddress,
+        /// Address embedded in the DID public state.
+        actual: ContractAddress,
+    },
+    /// The DID identifier could not be decoded from public state.
+    #[error("DID state identity could not be decoded: {0}")]
+    StateIdentityDecode(String),
     /// The requested verifier key is not installed.
     #[error("verifier {entry_point:?} ({version:?}) is not installed")]
     VerifierMissing {
@@ -79,6 +97,20 @@ pub enum DidMaintenanceError {
         entry_point: EntryPointBuf,
         /// Ledger verifier version.
         version: DidVerifierVersion,
+    },
+    /// A verifier slot may be changed only once per plan.
+    #[error("verifier {entry_point:?} ({version:?}) is already updated in this plan")]
+    VerifierSlotAlreadyUpdated {
+        /// Compact entry point.
+        entry_point: EntryPointBuf,
+        /// Ledger verifier version.
+        version: DidVerifierVersion,
+    },
+    /// A plan exceeded its explicit resource bound.
+    #[error("maintenance update exceeds the {limit}-operation limit")]
+    TooManyOperations {
+        /// Maximum operations accepted by the reusable planner.
+        limit: usize,
     },
     /// One plan may replace the authority at most once.
     #[error("maintenance authority is already rotated in this update")]
@@ -244,6 +276,14 @@ impl DidMaintenanceState {
         address: ContractAddress,
         state: &ContractState<DefaultDB>,
     ) -> Result<Self, DidMaintenanceError> {
+        let actual = crate::state_decode::did_contract_address(state)
+            .map_err(|error| DidMaintenanceError::StateIdentityDecode(error.to_string()))?;
+        if actual != address {
+            return Err(DidMaintenanceError::ContractAddressMismatch {
+                requested: address,
+                actual,
+            });
+        }
         let authority = DidMaintenanceAuthority::from_ledger(state.maintenance_authority.clone())?;
         let mut verifiers = BTreeMap::new();
         for operation in state.operations.iter() {
@@ -361,6 +401,7 @@ pub struct DidMaintenancePlan {
     projected_verifiers: BTreeMap<(EntryPointBuf, DidVerifierVersion), ContractOperationVersionedVerifierKey>,
     projected_authority: DidMaintenanceAuthority,
     updates: Vec<SingleUpdate>,
+    touched_verifier_slots: BTreeSet<(EntryPointBuf, DidVerifierVersion)>,
     rotated: bool,
 }
 
@@ -382,8 +423,32 @@ impl DidMaintenancePlan {
             projected_authority: state.authority.clone(),
             before: state,
             updates: Vec::new(),
+            touched_verifier_slots: BTreeSet::new(),
             rotated: false,
         })
+    }
+
+    fn ensure_capacity(&self, additional: usize) -> Result<(), DidMaintenanceError> {
+        if self.updates.len().saturating_add(additional) > MAX_DID_MAINTENANCE_OPERATIONS {
+            return Err(DidMaintenanceError::TooManyOperations {
+                limit: MAX_DID_MAINTENANCE_OPERATIONS,
+            });
+        }
+        Ok(())
+    }
+
+    fn ensure_untouched(
+        &self,
+        entry_point: &EntryPointBuf,
+        version: DidVerifierVersion,
+    ) -> Result<(), DidMaintenanceError> {
+        if self.touched_verifier_slots.contains(&(entry_point.clone(), version)) {
+            return Err(DidMaintenanceError::VerifierSlotAlreadyUpdated {
+                entry_point: entry_point.clone(),
+                version,
+            });
+        }
+        Ok(())
     }
 
     /// Insert a verifier only when the entry-point/version slot is empty.
@@ -397,9 +462,12 @@ impl DidMaintenancePlan {
         if self.projected_verifiers.contains_key(&slot) {
             return Err(DidMaintenanceError::VerifierAlreadyInstalled { entry_point, version });
         }
+        self.ensure_untouched(&entry_point, version)?;
+        self.ensure_capacity(1)?;
         self.updates
             .push(SingleUpdate::VerifierKeyInsert(entry_point, verifier_key.clone()));
-        self.projected_verifiers.insert(slot, verifier_key);
+        self.projected_verifiers.insert(slot.clone(), verifier_key);
+        self.touched_verifier_slots.insert(slot);
         Ok(self)
     }
 
@@ -410,11 +478,15 @@ impl DidMaintenancePlan {
         version: DidVerifierVersion,
     ) -> Result<&mut Self, DidMaintenanceError> {
         let slot = (entry_point.clone(), version);
-        if self.projected_verifiers.remove(&slot).is_none() {
+        if !self.projected_verifiers.contains_key(&slot) {
             return Err(DidMaintenanceError::VerifierMissing { entry_point, version });
         }
+        self.ensure_untouched(&entry_point, version)?;
+        self.ensure_capacity(1)?;
+        self.projected_verifiers.remove(&slot);
         self.updates
             .push(SingleUpdate::VerifierKeyRemove(entry_point, version.to_ledger()));
+        self.touched_verifier_slots.insert(slot);
         Ok(self)
     }
 
@@ -425,8 +497,21 @@ impl DidMaintenancePlan {
         verifier_key: ContractOperationVersionedVerifierKey,
     ) -> Result<&mut Self, DidMaintenanceError> {
         let version = verifier_version(&verifier_key)?;
-        self.remove_verifier(entry_point.clone(), version)?;
-        self.insert_verifier(entry_point, verifier_key)
+        let slot = (entry_point.clone(), version);
+        if !self.projected_verifiers.contains_key(&slot) {
+            return Err(DidMaintenanceError::VerifierMissing { entry_point, version });
+        }
+        self.ensure_untouched(&entry_point, version)?;
+        self.ensure_capacity(2)?;
+        self.updates.push(SingleUpdate::VerifierKeyRemove(
+            entry_point.clone(),
+            version.to_ledger(),
+        ));
+        self.updates
+            .push(SingleUpdate::VerifierKeyInsert(entry_point, verifier_key.clone()));
+        self.projected_verifiers.insert(slot.clone(), verifier_key);
+        self.touched_verifier_slots.insert(slot);
+        Ok(self)
     }
 
     /// Rotate to a new public committee. The live committee authorizes this plan.
@@ -438,6 +523,7 @@ impl DidMaintenancePlan {
         if self.rotated {
             return Err(DidMaintenanceError::AuthorityAlreadyRotated);
         }
+        self.ensure_capacity(1)?;
         let next_counter = self
             .before
             .authority
@@ -559,6 +645,8 @@ mod tests {
     use super::*;
 
     use midnight_base_crypto::schnorr::SigningKey;
+    use midnight_compact_runtime::FixedBytes;
+    use midnight_compact_runtime::ledger::constructor_cell;
     use midnight_onchain_runtime::state::{ContractOperation, StateValue};
     use midnight_storage::storage::HashMap;
     use midnight_transient_crypto::proofs::VerifierKey;
@@ -628,6 +716,21 @@ mod tests {
         }
     }
 
+    fn contract_data(address: ContractAddress) -> StateValue<DefaultDB> {
+        let chunk0 = StateValue::Array(
+            vec![
+                StateValue::Null,
+                StateValue::Null,
+                StateValue::Null,
+                constructor_cell(crate::types::ContractAddress {
+                    bytes: FixedBytes(address.0.0),
+                }),
+            ]
+            .into(),
+        );
+        StateValue::Array(vec![chunk0, StateValue::Array(Vec::new().into())].into())
+    }
+
     #[test]
     fn validates_custom_deployment_authority() {
         let first = TestSigner::new(1);
@@ -682,6 +785,53 @@ mod tests {
             signed.projected_state().verifier(&entry_point, DidVerifierVersion::V4),
             Some(ContractOperationVersionedVerifierKey::V4(_))
         ));
+    }
+
+    #[test]
+    fn verifier_slot_can_be_updated_only_once_per_plan() {
+        let signer = TestSigner::new(40);
+        let authority = DidMaintenanceAuthority::for_deployment(vec![signer.public_key()], 1).unwrap();
+        let entry_point = EntryPointBuf::from(b"update".as_slice());
+        let mut plan =
+            DidMaintenancePlan::new(state(address(40), authority, [(entry_point.clone(), verifier(1))]), 0).unwrap();
+        plan.replace_verifier(entry_point.clone(), verifier(2)).unwrap();
+
+        let error = plan.replace_verifier(entry_point.clone(), verifier(3)).unwrap_err();
+
+        assert_eq!(
+            error,
+            DidMaintenanceError::VerifierSlotAlreadyUpdated {
+                entry_point,
+                version: DidVerifierVersion::V4,
+            }
+        );
+        assert_eq!(plan.updates().len(), 2, "rejected replacement must not grow the plan");
+    }
+
+    #[test]
+    fn planner_enforces_explicit_operation_limit() {
+        let signer = TestSigner::new(41);
+        let authority = DidMaintenanceAuthority::for_deployment(vec![signer.public_key()], 1).unwrap();
+        let mut plan = DidMaintenancePlan::new(state(address(41), authority, []), 0).unwrap();
+        for index in 0..MAX_DID_MAINTENANCE_OPERATIONS {
+            plan.insert_verifier(
+                EntryPointBuf::from(format!("entry-{index}").as_bytes()),
+                verifier(index as u64),
+            )
+            .unwrap();
+        }
+
+        let error = plan
+            .insert_verifier(EntryPointBuf::from(b"one-too-many".as_slice()), verifier(1000))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            DidMaintenanceError::TooManyOperations {
+                limit: MAX_DID_MAINTENANCE_OPERATIONS,
+            }
+        );
+        assert_eq!(plan.updates().len(), MAX_DID_MAINTENANCE_OPERATIONS);
     }
 
     #[tokio::test]
@@ -779,11 +929,12 @@ mod tests {
             [(entry_point.clone(), ContractOperation::new(Some(current), None))]
                 .into_iter()
                 .collect();
-        let contract_state = ContractState::new(StateValue::Null, operations, authority.to_ledger());
+        let contract_address = address(13);
+        let contract_state = ContractState::new(contract_data(contract_address), operations, authority.to_ledger());
         let mut bytes = Vec::new();
         midnight_serialize::tagged_serialize(&contract_state, &mut bytes).unwrap();
 
-        let decoded = DidMaintenanceState::from_bytes(address(13), &bytes).unwrap();
+        let decoded = DidMaintenanceState::from_bytes(contract_address, &bytes).unwrap();
         assert_eq!(decoded.authority().counter(), 9);
         assert_eq!(decoded.authority().committee(), authority.committee());
         assert!(matches!(

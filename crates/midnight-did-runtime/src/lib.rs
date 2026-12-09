@@ -40,7 +40,7 @@ pub use maintenance::{
     DidContractAddress, DidContractEntryPoint, DidInstalledVerifier, DidMaintenanceAuthority, DidMaintenanceError,
     DidMaintenancePlan, DidMaintenanceSignature, DidMaintenanceSigner, DidMaintenanceSigningRequest,
     DidMaintenanceState, DidMaintenanceVerifyingKey, DidVerifierVersion, DidVersionedVerifierKey,
-    SignedDidMaintenanceUpdate,
+    MAX_DID_MAINTENANCE_OPERATIONS, SignedDidMaintenanceUpdate,
 };
 
 #[cfg(test)]

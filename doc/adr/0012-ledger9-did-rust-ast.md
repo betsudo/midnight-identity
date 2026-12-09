@@ -81,6 +81,12 @@ threshold signatures before passing the Ledger-native update to an injected
 provider. The provider remains responsible for funding, consent, submission,
 finality, and custody.
 
+Maintenance reads use an address-bearing indexer port and independently match
+the requested contract address to the DID `id` cell before exposing authority
+state. Plans allow one mutation per entry-point/version slot and at most 64
+Ledger operations, so repeated replacement cannot grow a signing envelope
+without bound.
+
 Verifier maintenance preserves the contract address but cannot migrate an
 incompatible Compact public-state schema. Exact release-to-release
 qualification and rollback rules are recorded in
