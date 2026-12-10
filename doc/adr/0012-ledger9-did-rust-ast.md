@@ -131,6 +131,18 @@ live-deployment claims.
 
 ## Rollback
 
+The 2026-12-10 dependency-only refresh advances the signed Compact source from
+`f82efe9a1c79d65d127822ec87f51337dabd329b` to
+`3ddd2a907c53740ec1ec2dcbd535e55be34af280`. The first additive commit replaces
+the yanked exact `ecdsa=0.17.0` requirement with `ecdsa=0.17.1`; the second
+regenerates only the standalone compiler lock so its Nix vendor closure carries
+the already-required `p256=0.14.0` cohort. Compiler, runtime ABI, Ledger, ZK,
+ZKIR, DID source, and VC source semantics remain unchanged. Qualification
+requires the generated DID Rust, all twelve DID ZKIR sources, and the three VC
+Rust products to remain byte-identical. Rollback restores the former Compact
+pin, Cargo lock entry, Nix source hashes, compatibility receipt, and provenance
+text as one unit; it must not restore only the yanked registry lock entry.
+
 Rollback of the 2026-11-30 refresh means restoring
 `d6513a24debac14d43a8199460d9dc2c6d9af2b1`, its lock entries, and its generated
 compatibility receipt. Rollback of the original migration means reverting its
